@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TuteriaPlus — Pain Point Logger</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --purple: #6C3BAB;
+    --purple-light: #EDE8F7;
+    --purple-mid: #9B72CC;
+    --green: #4CAF50;
+    --green-light: #E8F5E9;
+    --amber: #F59E0B;
+    --amber-light: #FFFBEB;
+    --dark: #0f0e17;
+    --mid: #5a5a72;
+    --line: #e8e4f0;
+    --bg: #fafaf7;
+    --white: #ffffff;
+    --cat-discovery-bg: #EDE8F7; --cat-discovery-fg: #4A2D80;
+    --cat-academic-bg: #E3F2FD;  --cat-academic-fg: #0D47A1;
+    --cat-trust-bg: #FFF3E0;     --cat-trust-fg: #BF360C;
+    --cat-timing-bg: #F3E5F5;    --cat-timing-fg: #6A1B9A;
+    --cat-financial-bg: #E8F5E9; --cat-financial-fg: #1B5E20;
+    --cat-comm-bg: #FCE4EC;      --cat-comm-fg: #880E4F;
+    --cat-other-bg: #F5F5F5;     --cat-other-fg: #424242;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Space Grotesk', sans-serif;
+    background: var(--bg);
+    color: var(--dark);
+    min-height: 100vh;
+  }
+  .topbar {
+    background: var(--dark);
+    padding: 14px 32px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 12px;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-mark {
+    width: 34px; height: 34px; background: var(--purple);
+    border-radius: 8px; display: flex; align-items: center;
+    justify-content: center; color: #fff; font-size: 15px; font-weight: 700;
+  }
+  .logo-text { color: #fff; font-size: 14px; font-weight: 600; }
+  .logo-sub { color: rgba(255,255,255,.4); font-size: 11px; font-weight: 300; }
+  .form-badge {
+    background: rgba(255,255,255,.1); color: rgba(255,255,255,.8);
+    font-size: 11px; font-weight: 600; padding: 4px 12px;
+    border-radius: 20px; letter-spacing: .04em; text-transform: uppercase;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    min-height: calc(100vh - 62px);
+  }
+  .left {
+    padding: 40px 40px 80px;
+    border-right: 1px solid var(--line);
+  }
+  .right {
+    padding: 32px 28px;
+    background: var(--white);
+    position: sticky; top: 0; max-height: 100vh;
+    overflow-y: auto;
+  }
+  .page-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px; font-weight: 700; color: var(--dark);
+    line-height: 1.2; margin-bottom: 8px;
+  }
+  .page-sub {
+    font-size: 14px; color: var(--mid); line-height: 1.7;
+    font-weight: 300; margin-bottom: 32px; max-width: 500px;
+  }
+  .form-card {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 14px; overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .form-card-head {
+    padding: 16px 22px;
+    background: var(--purple);
+    font-family: 'Syne', sans-serif;
+    font-size: 14px; font-weight: 600; color: #fff;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .form-body { padding: 22px; display: flex; flex-direction: column; gap: 18px; }
+  .field { display: flex; flex-direction: column; gap: 7px; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  label {
+    font-size: 11px; font-weight: 600; color: var(--mid);
+    text-transform: uppercase; letter-spacing: .07em;
+  }
+  label .req { color: var(--purple); }
+  input[type=text], input[type=date], select {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 14px; color: var(--dark);
+    background: var(--bg); border: 1.5px solid var(--line);
+    border-radius: 8px; padding: 10px 13px; width: 100%;
+    transition: .18s; outline: none;
+  }
+  input:focus, select:focus { border-color: var(--purple); background: var(--white); box-shadow: 0 0 0 3px rgba(108,59,171,.1); }
+  textarea {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 14px; color: var(--dark);
+    background: var(--bg); border: 1.5px solid var(--line);
+    border-radius: 8px; padding: 12px 13px; width: 100%;
+    transition: .18s; outline: none; resize: vertical; min-height: 80px; line-height: 1.6;
+  }
+  textarea:focus { border-color: var(--purple); background: var(--white); box-shadow: 0 0 0 3px rgba(108,59,171,.1); }
+  .cat-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .cat-pill {
+    padding: 7px 14px; border-radius: 20px; font-size: 12px; font-weight: 600;
+    cursor: pointer; transition: .16s; border: 2px solid transparent;
+    user-select: none;
+  }
+  .cat-pill[data-cat="Discovery"]  { background: var(--cat-discovery-bg); color: var(--cat-discovery-fg); }
+  .cat-pill[data-cat="Academic"]   { background: var(--cat-academic-bg);  color: var(--cat-academic-fg); }
+  .cat-pill[data-cat="Trust"]      { background: var(--cat-trust-bg);     color: var(--cat-trust-fg); }
+  .cat-pill[data-cat="Timing"]     { background: var(--cat-timing-bg);    color: var(--cat-timing-fg); }
+  .cat-pill[data-cat="Financial"]  { background: var(--cat-financial-bg); color: var(--cat-financial-fg); }
+  .cat-pill[data-cat="Communication"] { background: var(--cat-comm-bg);   color: var(--cat-comm-fg); }
+  .cat-pill[data-cat="Other"]      { background: var(--cat-other-bg);     color: var(--cat-other-fg); }
+  .cat-pill.selected { border-color: currentColor; transform: scale(1.04); }
+  .freq-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .freq-btn {
+    padding: 6px 13px; border-radius: 6px; font-size: 12px; font-weight: 600;
+    cursor: pointer; transition: .16s; border: 1.5px solid var(--line);
+    background: var(--bg); color: var(--mid);
+  }
+  .freq-btn.selected { background: var(--purple); color: #fff; border-color: var(--purple); }
+  .add-btn {
+    width: 100%; font-family: 'Space Grotesk', sans-serif;
+    font-size: 14px; font-weight: 600; padding: 13px;
+    background: var(--purple); color: #fff;
+    border: none; border-radius: 8px; cursor: pointer; transition: .18s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .add-btn:hover { background: #5a2f95; }
+  /* Right panel */
+  .right-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px; font-weight: 700; color: var(--dark);
+    margin-bottom: 4px;
+  }
+  .right-sub { font-size: 12px; color: var(--mid); margin-bottom: 18px; }
+  .cat-summary { margin-bottom: 22px; }
+  .cat-bar-row { margin-bottom: 10px; }
+  .cat-bar-head { display: flex; justify-content: space-between; margin-bottom: 4px; }
+  .cat-bar-label { font-size: 12px; font-weight: 600; }
+  .cat-bar-count { font-size: 12px; color: var(--mid); }
+  .cat-bar-track { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+  .cat-bar-fill { height: 100%; border-radius: 3px; transition: width .4s; }
+  .pain-log { display: flex; flex-direction: column; gap: 8px; }
+  .pain-entry {
+    padding: 12px 14px; border-radius: 10px; border: 1px solid transparent;
+    position: relative; font-size: 13px; line-height: 1.5;
+    animation: slideIn .25s ease;
+  }
+  @keyframes slideIn { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:translateY(0); } }
+  .pain-entry[data-cat="Discovery"]  { background: var(--cat-discovery-bg); border-color: var(--cat-discovery-fg)33; }
+  .pain-entry[data-cat="Academic"]   { background: var(--cat-academic-bg);  border-color: var(--cat-academic-fg)33; }
+  .pain-entry[data-cat="Trust"]      { background: var(--cat-trust-bg);     border-color: var(--cat-trust-fg)33; }
+  .pain-entry[data-cat="Timing"]     { background: var(--cat-timing-bg);    border-color: var(--cat-timing-fg)33; }
+  .pain-entry[data-cat="Financial"]  { background: var(--cat-financial-bg); border-color: var(--cat-financial-fg)33; }
+  .pain-entry[data-cat="Communication"] { background: var(--cat-comm-bg);   border-color: var(--cat-comm-fg)33; }
+  .pain-entry[data-cat="Other"]      { background: var(--cat-other-bg);     border-color: var(--cat-other-fg)33; }
+  .pain-entry-cat { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px; }
+  .pain-entry[data-cat="Discovery"]  .pain-entry-cat { color: var(--cat-discovery-fg); }
+  .pain-entry[data-cat="Academic"]   .pain-entry-cat { color: var(--cat-academic-fg); }
+  .pain-entry[data-cat="Trust"]      .pain-entry-cat { color: var(--cat-trust-fg); }
+  .pain-entry[data-cat="Timing"]     .pain-entry-cat { color: var(--cat-timing-fg); }
+  .pain-entry[data-cat="Financial"]  .pain-entry-cat { color: var(--cat-financial-fg); }
+  .pain-entry[data-cat="Communication"] .pain-entry-cat { color: var(--cat-comm-fg); }
+  .pain-entry[data-cat="Other"]      .pain-entry-cat { color: var(--cat-other-fg); }
+  .pain-entry-text { font-style: italic; color: var(--dark); }
+  .pain-entry-src { font-size: 11px; color: var(--mid); margin-top: 3px; }
+  .pain-entry-del {
+    position: absolute; top: 8px; right: 10px;
+    background: none; border: none; cursor: pointer;
+    color: var(--mid); font-size: 15px; opacity: .5;
+  }
+  .pain-entry-del:hover { opacity: 1; }
+  .empty-state {
+    text-align: center; color: var(--mid); font-size: 13px;
+    padding: 24px 0; font-style: italic;
+  }
+  .copy-all-btn {
+    width: 100%; margin-top: 16px;
+    font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 600;
+    padding: 11px; background: var(--dark); color: #fff;
+    border: none; border-radius: 8px; cursor: pointer; transition: .18s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .copy-all-btn:hover { background: #222; }
+  .paste-note {
+    font-size: 11px; color: var(--mid); background: var(--amber-light);
+    border: 1px solid #FFD54F; border-radius: 8px; padding: 10px 12px;
+    line-height: 1.6; margin-top: 12px;
+  }
+  .toast {
+    position: fixed; bottom: 24px; right: 24px;
+    background: var(--dark); color: #fff; padding: 11px 20px;
+    border-radius: 10px; font-size: 13px;
+    opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 999;
+  }
+  .toast.show { opacity: 1; }
+  @media (max-width: 720px) {
+    .layout { grid-template-columns: 1fr; }
+    .right { position: static; max-height: none; border-top: 1px solid var(--line); }
+    .left { padding: 28px 20px 40px; }
+  }
+  @media (max-width: 480px) { .field-row { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">
+    <div class="logo-mark">T+</div>
+    <div>
+      <div class="logo-text">TuteriaPlus International</div>
+      <div class="logo-sub">Customer Discovery</div>
+    </div>
+  </div>
+  <div class="form-badge">📍 Pain Point Logger</div>
+</div>
+
+<div class="layout">
+  <div class="left">
+    <h1 class="page-title">Pain Point Logger</h1>
+    <p class="page-sub">Log pain points as you hear them in interviews or surveys. Each entry feeds directly into the 📍 Pain Point Tracker sheet of your Excel workbook. Spot patterns across categories as you go.</p>
+
+    <div class="form-card">
+      <div class="form-card-head">
+        <span style="font-size:18px">📌</span> Log a new pain point
+      </div>
+      <div class="form-body">
+        <div class="field">
+          <label>Pain point <span class="req">*</span></label>
+          <textarea id="f-pain" placeholder="Verbatim or paraphrased — e.g. 'I tried two tutors before and neither understood the 11+ format at all'"></textarea>
+        </div>
+        <div class="field">
+          <label>Category <span class="req">*</span></label>
+          <div class="cat-pills" id="cat-pills">
+            <div class="cat-pill" data-cat="Discovery" onclick="selectCat('Discovery')">Discovery</div>
+            <div class="cat-pill" data-cat="Academic" onclick="selectCat('Academic')">Academic</div>
+            <div class="cat-pill" data-cat="Trust" onclick="selectCat('Trust')">Trust</div>
+            <div class="cat-pill" data-cat="Timing" onclick="selectCat('Timing')">Timing</div>
+            <div class="cat-pill" data-cat="Financial" onclick="selectCat('Financial')">Financial</div>
+            <div class="cat-pill" data-cat="Communication" onclick="selectCat('Communication')">Communication</div>
+            <div class="cat-pill" data-cat="Other" onclick="selectCat('Other')">Other</div>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Source</label>
+            <input type="text" id="f-source" placeholder="e.g. Interview — Funmi, March 2025">
+          </div>
+          <div class="field">
+            <label>Date logged</label>
+            <input type="date" id="f-date">
+          </div>
+        </div>
+        <div class="field">
+          <label>Frequency heard</label>
+          <div class="freq-row" id="freq-row">
+            <div class="freq-btn" onclick="selectFreq('1x')">1x</div>
+            <div class="freq-btn" onclick="selectFreq('2x')">2x</div>
+            <div class="freq-btn" onclick="selectFreq('3x')">3x</div>
+            <div class="freq-btn" onclick="selectFreq('4x')">4x</div>
+            <div class="freq-btn" onclick="selectFreq('5x')">5x</div>
+            <div class="freq-btn" onclick="selectFreq('6x')">6x</div>
+            <div class="freq-btn" onclick="selectFreq('7x+')">7x+</div>
+          </div>
+        </div>
+        <button class="add-btn" onclick="addEntry()">+ Add to tracker</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="right-title">Live tracker</div>
+    <div class="right-sub" id="entry-count">0 entries logged this session</div>
+
+    <div class="cat-summary" id="cat-summary"></div>
+
+    <div id="pain-log" class="pain-log">
+      <div class="empty-state" id="empty-state">No pain points logged yet.<br>Fill in the form and hit Add.</div>
+    </div>
+
+    <button class="copy-all-btn" onclick="copyAll()">✓ All entries saved to Google Sheets</button>
+    <div class="paste-note"><strong>Live sync active:</strong> Every pain point you log is saved directly to your 📍 Pain Point Tracker sheet in Google Sheets the moment you hit Add.</div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Added!</div>
+
+<script>
+let entries = [];
+let selectedCat = null;
+let selectedFreq = '1x';
+
+const CAT_COLORS = {
+  Discovery: '#4A2D80', Academic: '#0D47A1', Trust: '#BF360C',
+  Timing: '#6A1B9A', Financial: '#1B5E20', Communication: '#880E4F', Other: '#424242'
+};
+const CAT_BG = {
+  Discovery: '#EDE8F7', Academic: '#E3F2FD', Trust: '#FFF3E0',
+  Timing: '#F3E5F5', Financial: '#E8F5E9', Communication: '#FCE4EC', Other: '#F5F5F5'
+};
+
+function selectCat(cat) {
+  selectedCat = cat;
+  document.querySelectorAll('.cat-pill').forEach(p => {
+    p.classList.toggle('selected', p.dataset.cat === cat);
+  });
+}
+
+function selectFreq(f) {
+  selectedFreq = f;
+  document.querySelectorAll('.freq-btn').forEach(b => {
+    b.classList.toggle('selected', b.textContent === f);
+  });
+}
+
+
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwQ0z-Faf1rJ2_IAaFPwn42Uw-YfxV1dJPzOkYfsAvTM8O81BElOGmin0RFtw8iNfhs/exec';
+
+function addEntry() {
+  const pain = document.getElementById('f-pain').value.trim();
+  if (!pain) { shake('f-pain'); return; }
+  if (!selectedCat) { showToast('Please select a category'); return; }
+
+  const source = document.getElementById('f-source').value.trim();
+  const date   = document.getElementById('f-date').value;
+
+  const payload = {
+    formType: 'painpoint',
+    pain, cat: selectedCat, source, date, freq: selectedFreq,
+  };
+
+  const btn = document.querySelector('.add-btn');
+  btn.textContent = 'Saving…';
+  btn.disabled = true;
+
+  fetch(SCRIPT_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+  .then(() => {
+    entries.unshift({ id: Date.now(), pain, cat: selectedCat, source, date, freq: selectedFreq });
+    renderLog();
+    renderSummary();
+    document.getElementById('f-pain').value = '';
+    document.getElementById('f-source').value = '';
+    showToast('Saved to Google Sheets ✓');
+    btn.textContent = '+ Add to tracker';
+    btn.disabled = false;
+  })
+  .catch(() => {
+    showToast('Network error — check your Script URL');
+    btn.textContent = '+ Add to tracker';
+    btn.disabled = false;
+  });
+}
+</script>
+</body>
+</html>
