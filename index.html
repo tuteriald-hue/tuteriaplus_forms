@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TuteriaPlus — Customer Discovery Forms</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --purple: #6C3BAB;
+    --purple-light: #EDE8F7;
+    --green: #4CAF50;
+    --green-light: #E8F5E9;
+    --blue: #1565C0;
+    --blue-light: #E3F2FD;
+    --amber: #F59E0B;
+    --amber-light: #FFFBEB;
+    --dark: #1a1a2e;
+    --mid: #4a4a6a;
+    --line: #e2ddf0;
+    --bg: #faf9ff;
+    --white: #ffffff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--dark);
+    min-height: 100vh;
+  }
+  .stripe { height: 6px; background: linear-gradient(90deg, var(--purple) 0%, #9B72CC 60%, #c9a8f0 100%); }
+  header {
+    background: var(--white);
+    border-bottom: 1px solid var(--line);
+    padding: 20px 40px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 12px;
+  }
+  .logo { display: flex; align-items: center; gap: 12px; }
+  .logo-text { font-size: 17px; font-weight: 600; color: var(--dark); }
+  .logo-sub { font-size: 12px; color: var(--mid); font-weight: 300; }
+  .internal-badge {
+    background: var(--amber-light); color: var(--amber);
+    font-size: 11px; font-weight: 600; padding: 4px 12px;
+    border-radius: 20px; letter-spacing: .04em; text-transform: uppercase;
+    border: 1px solid #FFD54F;
+  }
+  .hero {
+    background: var(--purple);
+    padding: 56px 40px 52px;
+    text-align: center;
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: ''; position: absolute;
+    top: -80px; right: -100px;
+    width: 400px; height: 400px;
+    background: rgba(255,255,255,.05);
+    border-radius: 50%;
+  }
+  .hero h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 36px; color: #fff; font-weight: 400;
+    line-height: 1.2; margin-bottom: 12px;
+  }
+  .hero p {
+    color: rgba(255,255,255,.75);
+    font-size: 15px; max-width: 520px;
+    margin: 0 auto; line-height: 1.8; font-weight: 300;
+  }
+  .cards {
+    max-width: 860px; margin: 0 auto;
+    padding: 52px 24px 80px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 24px;
+  }
+  .card {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: transform .2s, box-shadow .2s;
+    text-decoration: none;
+    display: flex; flex-direction: column;
+  }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(108,59,171,.12); }
+  .card-head {
+    padding: 28px 24px 22px;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 12px;
+  }
+  .card-icon {
+    width: 48px; height: 48px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+  }
+  .card-title { font-size: 17px; font-weight: 600; color: var(--dark); }
+  .card-desc {
+    font-size: 13px; color: var(--mid); line-height: 1.7;
+    font-weight: 300; padding: 0 24px;
+  }
+  .card-footer {
+    margin-top: auto;
+    padding: 18px 24px;
+    border-top: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .card-tag {
+    font-size: 11px; font-weight: 600;
+    padding: 3px 10px; border-radius: 20px;
+    text-transform: uppercase; letter-spacing: .04em;
+  }
+  .card-arrow { font-size: 18px; }
+
+  .card-interview .card-icon { background: #EDE8F7; }
+  .card-interview .card-tag  { background: #EDE8F7; color: var(--purple); }
+  .card-interview .card-arrow { color: var(--purple); }
+  .card-interview:hover { border-color: var(--purple); }
+
+  .card-survey .card-icon { background: var(--blue-light); }
+  .card-survey .card-tag  { background: var(--blue-light); color: var(--blue); }
+  .card-survey .card-arrow { color: var(--blue); }
+  .card-survey:hover { border-color: var(--blue); }
+
+  .card-pain .card-icon { background: var(--amber-light); }
+  .card-pain .card-tag  { background: var(--amber-light); color: var(--amber); }
+  .card-pain .card-arrow { color: var(--amber); }
+  .card-pain:hover { border-color: var(--amber); }
+
+  .notice {
+    max-width: 860px; margin: 0 auto 40px;
+    padding: 0 24px;
+  }
+  .notice-inner {
+    background: var(--green-light);
+    border: 1px solid #A5D6A7;
+    border-radius: 12px; padding: 16px 20px;
+    font-size: 13px; color: #1B5E20; line-height: 1.7;
+  }
+  .notice-inner strong { font-weight: 600; }
+  footer {
+    text-align: center; padding: 24px;
+    font-size: 12px; color: var(--mid);
+    border-top: 1px solid var(--line);
+    background: var(--white);
+  }
+  @media (max-width: 600px) {
+    header { padding: 16px 20px; }
+    .hero { padding: 40px 20px; }
+    .hero h1 { font-size: 26px; }
+    .cards { padding: 32px 16px 60px; }
+  }
+</style>
+</head>
+<body>
+<div class="stripe"></div>
+<header>
+  <div class="logo">
+    <div>
+      <div class="logo-text">TuteriaPlus International</div>
+      <div class="logo-sub">Customer Discovery Programme</div>
+    </div>
+  </div>
+  <div class="internal-badge">⚠ Internal use only</div>
+</header>
+
+<div class="hero">
+  <h1>Customer Discovery Forms</h1>
+  <p>Select the right form below. All submissions are saved directly to the TuteriaPlus Google Sheet in real time.</p>
+</div>
+
+<div class="cards">
+
+  <a class="card card-interview" href="TuteriaPlus_Interview_Form.html">
+    <div class="card-head">
+      <div class="card-icon">📋</div>
+      <div class="card-title">Parent Interview Form</div>
+    </div>
+    <p class="card-desc">Fill in during or immediately after a 1-on-1 parent call. Covers trigger moment, pain points, decision factors, and advocacy. One entry per interview.</p>
+    <div class="card-footer">
+      <span class="card-tag">For team use</span>
+      <span class="card-arrow">→</span>
+    </div>
+  </a>
+
+  <a class="card card-survey" href="TuteriaPlus_Survey_Form.html">
+    <div class="card-head">
+      <div class="card-icon">📊</div>
+      <div class="card-title">Client Survey</div>
+    </div>
+    <p class="card-desc">Send this link directly to clients. Takes 4 minutes to complete. Covers how they found us, their concerns, location, NPS score, and what we do best.</p>
+    <div class="card-footer">
+      <span class="card-tag">Share with clients</span>
+      <span class="card-arrow">→</span>
+    </div>
+  </a>
+
+  <a class="card card-pain" href="TuteriaPlus_PainPoint_Form.html">
+    <div class="card-head">
+      <div class="card-icon">📍</div>
+      <div class="card-title">Pain Point Logger</div>
+    </div>
+    <p class="card-desc">Log pain points in real time during interviews. Tag by category, track frequency, and watch the live summary update. Internal tool — not for clients.</p>
+    <div class="card-footer">
+      <span class="card-tag">For team use</span>
+      <span class="card-arrow">→</span>
+    </div>
+  </a>
+
+</div>
+
+<div class="notice">
+  <div class="notice-inner">
+    <strong>Note for the team:</strong> The Interview Form and Pain Point Logger are for internal use only — do not share those links with clients. The Client Survey is the only form intended for clients. All three forms submit directly to the TuteriaPlus Customer Discovery Google Sheet.
+  </div>
+</div>
+
+<footer>TuteriaPlus International · Customer Discovery Programme · Internal</footer>
+</body>
+</html>
